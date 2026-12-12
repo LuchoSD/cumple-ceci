@@ -92,3 +92,63 @@ export function sparkleSvg(cls = '') {
   <path d="M12 2 C 12.6 8 16 11.4 22 12 C 16 12.6 12.6 16 12 22 C 11.4 16 8 12.6 2 12 C 8 11.4 11.4 8 12 2 Z" fill="currentColor"/>
 </svg>`;
 }
+
+/**
+ * Mini sobre de correo aéreo para las cartitas (Escena 3).
+ * Borde a rayas terracota/celeste + lacre terracota. Contiene los dos estados:
+ *  - .env-closed  → solapa cerrada con lacre (la solapa .env-flap se "abre" con GSAP).
+ *  - .env-open    → solapa abierta, papel asomando y lacre partido (data-read="true").
+ * El CSS alterna los estados según [data-read] del botón contenedor.
+ * @param {string} uid sufijo único para los ids internos del SVG (pattern/clip).
+ */
+export function envelopeSvg(uid) {
+  const pat = `airmail-${uid}`;
+  const heart =
+    'M0 3.4 C -0.5 3 -3.4 1.2 -3.4 -0.9 C -3.4 -2.1 -2.5 -2.9 -1.5 -2.9 C -0.8 -2.9 -0.3 -2.5 0 -2 C 0.3 -2.5 0.8 -2.9 1.5 -2.9 C 2.5 -2.9 3.4 -2.1 3.4 -0.9 C 3.4 1.2 0.5 3 0 3.4 Z';
+  return `
+<svg class="envelope-svg" viewBox="0 -16 120 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="${pat}" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="18" height="18" fill="#FFFFFF"/>
+      <rect width="6" height="18" fill="#D95D4E"/>
+      <rect x="9" width="6" height="18" fill="#8BB8E8"/>
+    </pattern>
+  </defs>
+
+  <!-- Estado abierto: solapa trasera + papel (debajo del cuerpo) -->
+  <g class="env-open">
+    <path d="M3 6 L60 -13 L117 6 Z" fill="#F3E9DA" stroke="#E2D3BF" stroke-width="1" stroke-linejoin="round"/>
+    <g class="env-paper">
+      <rect x="18" y="-9" width="84" height="56" rx="2" fill="#FFFFFF" stroke="#EDE4D8"/>
+      <path d="M28 2 H92 M28 10 H86 M28 18 H90" stroke="#E7DCCD" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Cuerpo del sobre: borde aéreo + interior papel -->
+  <rect class="env-body" x="1" y="5" width="118" height="74" rx="6" fill="url(#${pat})"/>
+  <rect x="6" y="10" width="108" height="64" rx="3" fill="#FFFDF8"/>
+
+  <g class="env-open">
+    <!-- bolsillo delantero que tapa el papel -->
+    <path d="M6 22 L60 50 L114 22 V74 H6 Z" fill="#FFFDF8"/>
+    <path d="M6 22 L60 50 L114 22" fill="none" stroke="#E2D3BF" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M6 74 L44 46 M114 74 L76 46" stroke="#EDE4D8" stroke-width="1"/>
+    <!-- lacre partido -->
+    <g transform="translate(60 52)">
+      <path d="M-1 -8 A 8 8 0 0 0 -1.6 7.9 L 0.6 2 L -2 -1.4 Z" fill="#D95D4E" transform="translate(-2.6 1.2) rotate(-12)"/>
+      <path d="M1 -8 A 8 8 0 0 1 1.6 7.9 L -0.4 2 L 2.2 -1.4 Z" fill="#C24A3C" transform="translate(2.8 -0.6) rotate(14)"/>
+    </g>
+  </g>
+
+  <g class="env-closed">
+    <path d="M6 74 L48 42 M114 74 L72 42" stroke="#EDE4D8" stroke-width="1"/>
+    <path class="env-flap" d="M6 10.5 L60 46 L114 10.5 Z" fill="#FBF3E6" stroke="#E2D3BF" stroke-width="1" stroke-linejoin="round"/>
+    <!-- lacre terracota con corazón -->
+    <g class="env-seal" transform="translate(60 46)">
+      <path d="M0 -10 C 4 -10.4 9.6 -6.8 9.8 -1 C 10 4.6 6 9.6 0.4 10 C -5.4 10.2 -10 6 -9.8 0 C -9.6 -5.6 -5 -9.6 0 -10 Z" fill="#D95D4E"/>
+      <circle r="6.6" fill="none" stroke="#C24A3C" stroke-width="1.1"/>
+      <path d="${heart}" fill="#FBEAE6" transform="scale(1.15)"/>
+    </g>
+  </g>
+</svg>`;
+}

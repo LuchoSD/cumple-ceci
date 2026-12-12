@@ -10,13 +10,14 @@ import { createElement, MailOpen, FastForward, RotateCcw, Play, Headphones } fro
 
 import { content, FLIGHT_DURATION, FLIGHT_DURATION_REDUCED, CONFETTI_COLORS } from './data/content.js';
 import { createMapSvg } from './components/mapSvg.js';
-import { stampSvg, heartRingSvg, equalizerSvg, playedBadgeSvg, sparkleSvg } from './components/postalSvgs.js';
+import { stampSvg, heartRingSvg, equalizerSvg, playedBadgeSvg, sparkleSvg, envelopeSvg } from './components/postalSvgs.js';
 import { preloadImages, waitForPreload } from './modules/preloader.js';
 import { registerHearts, toggle, stop, unlock } from './modules/audio.js';
 import { createFlight } from './modules/flight.js';
+import { initLetters } from './modules/letters.js';
 import sfx from './modules/sfx.js';
 
-const { intro, flight: flightText, memories, celebration, hearts } = content;
+const { intro, flight: flightText, memories, celebration, hearts, letters, lettersIntro, lettersUi } = content;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── Utilidades ───────────────────────────────────────────────────────────────
@@ -117,6 +118,29 @@ function heartCardTemplate(h) {
 </button>`;
 }
 
+const ENVELOPE_TILTS = [-3, 2, -1.5];
+
+function envelopeTemplate(l, i) {
+  return `
+<button type="button" class="envelope-btn" data-letter-id="${esc(l.id)}" data-read="false"
+        aria-haspopup="dialog" aria-label="${esc(lettersUi.openPrefix)} ${esc(l.from)}">
+  <span class="envelope-art" style="--tilt:${ENVELOPE_TILTS[i % ENVELOPE_TILTS.length]}deg">${envelopeSvg(esc(l.id))}</span>
+  <span class="envelope-check" aria-hidden="true">${playedBadgeSvg()}</span>
+  <span class="envelope-name">${esc(l.from)}</span>
+</button>`;
+}
+
+function lettersTemplate() {
+  if (!letters?.length) return '';
+  return `
+  <section class="hearts-rest letters mt-2" aria-labelledby="letters-title">
+    <p id="letters-title" class="letters-pd">${esc(lettersIntro)}</p>
+    <div id="letters-list" class="mt-4 grid grid-cols-3 gap-3" role="group" aria-label="${esc(lettersUi.sectionAria)}">
+      ${letters.map(envelopeTemplate).join('')}
+    </div>
+  </section>`;
+}
+
 function heartsTemplate() {
   return `
 <section id="scene-hearts" class="scene flex flex-col" hidden aria-labelledby="hearts-title">
@@ -129,7 +153,7 @@ function heartsTemplate() {
     </p>
   </header>
 
-  <div id="hearts-grid" class="mt-7 grid grid-cols-2 gap-3.5">
+  <div id="hearts-grid" class="mt-7 grid grid-cols-2 gap-3.5" role="group" aria-label="${esc(celebration.heartsAria)}">
     ${hearts.map(heartCardTemplate).join('')}
   </div>
 
@@ -142,6 +166,8 @@ function heartsTemplate() {
       ${memories.map((m, i) => polaroidTemplate(m, i, 'gallery-polaroid')).join('')}
     </div>
   </section>
+
+  ${lettersTemplate()}
 
   <footer class="hearts-rest mt-8 pb-2 text-center">
     <p class="font-display italic text-[1rem] text-ink-soft">${esc(celebration.signature)}</p>
@@ -171,12 +197,18 @@ const openBtn = document.querySelector('#open-btn');
 const skipBtn = document.querySelector('#skip-btn');
 const replayBtn = document.querySelector('#replay-btn');
 const grid = document.querySelector('#hearts-grid');
+const lettersList = document.querySelector('#letters-list');
 
 // Precarga silenciosa desde el primer segundo
 const preload = preloadImages(memories.map((m) => m.src));
 
 sfx.configure(content.sfx);
 registerHearts(hearts, grid, document.querySelector('#live'), celebration);
+
+// Cartitas: un único modal y listeners delegados, creados una sola vez.
+const lettersUiCtl = lettersList
+  ? initLetters({ list: lettersList, letters, ui: lettersUi, inertRoot: document.querySelector('main.postal'), reduced: reducedMotion })
+  : null;
 
 function showScene(name) {
   Object.entries(scenes).forEach(([key, el]) => {
@@ -212,6 +244,7 @@ function getFlight() {
     heartsHead: scenes.hearts.querySelector('.hearts-head'),
     heartCards: [...grid.querySelectorAll('.heart-card')],
     heartsRest: [...scenes.hearts.querySelectorAll('.hearts-rest')],
+    envelopes: lettersList ? [...lettersList.querySelectorAll('.envelope-btn')] : [],
     duration: reducedMotion ? Math.min(FLIGHT_DURATION, FLIGHT_DURATION_REDUCED) : FLIGHT_DURATION,
     reduced: reducedMotion,
     onReveal: () => {
@@ -259,6 +292,7 @@ grid.addEventListener('click', (e) => {
 });
 
 replayBtn.addEventListener('click', () => {
+  lettersUiCtl?.close(true); // si hubiera una carta abierta, se cierra sin animación
   stop();
   showScene('flight');
   getFlight().restart();

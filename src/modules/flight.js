@@ -6,7 +6,7 @@
  *  2. Estela punteada: strokeDashoffset del path sólido de la máscara (#route-reveal).
  *  3. Entrada/salida orgánica de cada Polaroid en puntos repartidos uniformemente.
  *  4. Aterrizaje: sfx (whoosh/chime), confeti (vía onReveal), cambio de escena y
- *     reveal escalonado de los 4 corazones.
+ *     reveal escalonado de los 4 corazones, la galería, las cartitas y el pie.
  *
  * Solo se animan transform y opacity (+ strokeDashoffset del trazo) para ir a 60fps.
  * Reinicio limpio: tl.restart() — todos los tweens usan fromTo, así que al volver a 0
@@ -26,13 +26,15 @@ gsap.registerPlugin(MotionPathPlugin);
  * @param {HTMLElement}   o.flightScene    sección #scene-flight
  * @param {HTMLElement}   o.heartsHead     encabezado de la Escena 3
  * @param {HTMLElement[]} o.heartCards     las 4 tarjetas-corazón
- * @param {HTMLElement[]} o.heartsRest     galería + pie
+ * @param {HTMLElement[]} o.heartsRest     galería + cartitas + pie
+ * @param {HTMLElement[]} [o.envelopes]    sobres de las cartitas (pop escalonado)
  * @param {number}        o.duration       segundos de vuelo (content.js)
  * @param {boolean}       o.reduced        prefers-reduced-motion
  * @param {Function}      o.onReveal       muestra la Escena 3 y lanza el confeti
  */
 export function createFlight(o) {
   const { svg, polaroids, rotations, flightScene, heartsHead, heartCards, heartsRest, reduced, onReveal } = o;
+  const envelopes = o.envelopes || [];
   const D = o.duration;
 
   const plane = svg.querySelector('#plane');
@@ -69,15 +71,23 @@ export function createFlight(o) {
   tl.call(whoosh, null, 0.05);
 
   // ── 3: Polaroids repartidas uniformemente a lo largo del vuelo ─────────────
+  // Ventana útil [lead, D - tail]: arranca cuando el avión ya despegó y termina
+  // con la última foto fuera antes de aterrizar. Cada foto ocupa un "step";
+  // su salida se solapa `overlap` s con la entrada de la siguiente (otra esquina),
+  // así nunca hay más de una saliendo mientras entra la próxima.
+  // Con D = 15.5 s y 6 fotos: step ≈ 2.4 s → ~1.5 s quieta + entrada/salida.
   const n = polaroids.length;
-  const slot = D / Math.max(n, 1);
-  const inDur = Math.min(0.7, slot * 0.32);
-  const outDur = Math.min(0.45, slot * 0.2);
+  const lead = Math.min(0.5, D * 0.04);
+  const tail = Math.min(0.6, D * 0.05);
+  const step = (D - lead - tail) / Math.max(n, 1);
+  const inDur = Math.min(0.7, step * 0.3);
+  const outDur = Math.min(0.5, step * 0.22);
+  const overlap = Math.min(0.3, step * 0.12);
 
   polaroids.forEach((el, i) => {
     const rot = rotations[i] ?? 0;
-    const tIn = i * slot + slot * 0.1;
-    const tOut = tIn + slot * 0.7;
+    const tIn = lead + i * step;
+    const tOut = tIn + step + overlap - outDur; // termina en tIn + step + overlap
     const tilt = i % 2 ? 7 : -7;
 
     tl.fromTo(
@@ -150,6 +160,22 @@ export function createFlight(o) {
     { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out', stagger: 0.1 },
     'reveal+=0.75'
   );
+  if (envelopes.length) {
+    tl.fromTo(
+      envelopes,
+      { autoAlpha: 0, y: reduced ? 0 : 12, scale: reduced ? 1 : 0.9 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.5,
+        ease: reduced ? 'power1.out' : 'back.out(1.8)',
+        stagger: 0.09,
+        clearProps: 'transform',
+      },
+      'reveal+=1.0'
+    );
+  }
 
   return {
     timeline: tl,
@@ -168,7 +194,7 @@ export function createFlight(o) {
     },
     kill() {
       tl.kill();
-      gsap.set([plane, reveal, pin, flightScene, heartsHead, ...polaroids, ...heartCards, ...heartsRest], {
+      gsap.set([plane, reveal, pin, flightScene, heartsHead, ...polaroids, ...heartCards, ...heartsRest, ...envelopes], {
         clearProps: 'all',
       });
     },

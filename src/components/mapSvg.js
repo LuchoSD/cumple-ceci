@@ -1,5 +1,6 @@
 /**
  * mapSvg.js — Mapa estilizado España (arriba-derecha) → Argentina (abajo-izquierda).
+ * Ruta: Valencia → Mendoza.
  *
  * Las siluetas están proyectadas a mano desde coordenadas reales (lon/lat)
  * y simplificadas: reconocibles, pero limpias y editoriales.
@@ -14,8 +15,16 @@
 
 export const MAP_VIEWBOX = { width: 400, height: 560 };
 
-// Ruta Madrid → Buenos Aires (curva en S que entra a BA desde el Atlántico)
-export const ROUTE_D = 'M312 92 C 200 140, 336 326, 104 397';
+// Pines (coordenadas del viewBox, proyectadas desde lon/lat reales y ajustadas a las siluetas)
+//  - Valencia (39.47 N, 0.38 W): costa mediterránea, a media altura de la península.
+//  - Mendoza (32.89 S, 68.84 W): oeste argentino, pegado a los Andes, a la altura del centro-norte.
+export const ORIGIN_PT = [340, 104];
+export const DEST_PT = [54, 384];
+
+// Ruta Valencia → Mendoza: S suave en dos cúbicas con tangente continua en (212 258).
+// Cruza el Atlántico por el pasillo diagonal que queda libre entre las dos zonas de
+// Polaroids (arriba-izquierda y abajo-derecha): ~40 u de margen con cada una.
+export const ROUTE_D = 'M340 104 C 324 170, 272 222, 212 258 C 150 295, 90 326, 54 384';
 
 const IBERIA =
   'M261.3 62.9 L275.7 52.3 L293.7 54.7 L310.8 55.9 L328.8 57 L340 61.5 L351.3 65.2 L374.7 69.9 ' +
@@ -50,7 +59,6 @@ const ARGENTINA =
 const TIERRA_DEL_FUEGO = 'M49.2 522.7 L54 531.1 L67.5 537.4 L58 538.4 L49.2 538.8 L44 534 Z';
 const MALVINAS = 'M95 514.6 L100.5 512.4 L106.8 514 L105.2 519 L98.4 520 L94.2 518.4 Z';
 
-// Contexto sudamericano (Chile/Uruguay/Brasil) muy tenue
 // Contexto sudamericano (Chile al oeste; Paraguay/Uruguay/Brasil al este), muy tenue
 const SOUTH_AMERICA_CONTEXT =
   'M0 300 L60 300 L62.1 307.1 L57.3 315.5 L50.8 329.5 L49.7 343.5 L44.3 354 L41.6 371.5 ' +
@@ -75,7 +83,7 @@ function compassRose(cx, cy, r) {
 
 function waves() {
   const spots = [
-    [150, 70], [190, 250], [92, 220], [250, 430], [300, 260], [160, 480], [60, 150],
+    [150, 70], [262, 296], [92, 220], [250, 430], [300, 252], [160, 480], [60, 150],
   ];
   return spots
     .map(
@@ -91,6 +99,8 @@ function waves() {
  */
 export function createMapSvg(labels) {
   const { width: W, height: H } = MAP_VIEWBOX;
+  const [ox, oy] = ORIGIN_PT;
+  const [dx, dy] = DEST_PT;
 
   const meridians = [70, 150, 230, 310]
     .map((x) => `<path d="M${x} 0 Q ${x - 18} ${H / 2} ${x} ${H}"/>`)
@@ -101,7 +111,7 @@ export function createMapSvg(labels) {
 
   return `
 <svg class="map-svg block w-full h-full" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"
-     role="img" aria-label="Mapa del viaje en avión desde ${labels.origin} hasta ${labels.destination}"
+     role="img" aria-label="Mapa del viaje en avión desde ${labels.originCity}, ${labels.origin}, hasta ${labels.destinationCity}, ${labels.destination}${labels.recipient ? `, para ${labels.recipient}` : ''}"
      xmlns="http://www.w3.org/2000/svg">
   <defs>
     <mask id="route-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
@@ -153,20 +163,20 @@ export function createMapSvg(labels) {
         stroke-dasharray="0.1 7.5" stroke-linecap="round" mask="url(#route-mask)"/>
   <path id="flight-route" d="${ROUTE_D}" fill="none" stroke="none"/>
 
-  <!-- Origen -->
-  <g transform="translate(312 92)">
+  <!-- Origen: Valencia (etiqueta arriba-izquierda, dentro de la península; la ruta sale hacia abajo) -->
+  <g transform="translate(${ox} ${oy})">
     <circle class="origin-pulse" r="9" fill="#D95D4E" opacity="0.18"/>
     <circle r="3.6" fill="#FAF6F0" stroke="#D95D4E" stroke-width="2"/>
   </g>
-  <text x="318" y="84" class="map-city" font-size="10" fill="#2C2523">${labels.originCity}</text>
+  <text x="${ox - 10}" y="${oy - 8}" text-anchor="end" class="map-city" font-size="10" fill="#2C2523">${labels.originCity}</text>
 
-  <!-- Destino -->
-  <g id="dest-pin" transform="translate(104 397)">
+  <!-- Destino: Mendoza (etiqueta abajo-derecha; la ruta llega desde arriba-derecha) -->
+  <g id="dest-pin" transform="translate(${dx} ${dy})">
     <circle r="11" fill="#D95D4E" opacity="0.12"/>
     <circle r="4.2" fill="#D95D4E"/>
     <circle r="1.6" fill="#FAF6F0"/>
   </g>
-  <text x="117" y="401" class="map-city" font-size="10.5" fill="#2C2523">${labels.destinationCity}</text>
+  <text x="${dx + 12}" y="${dy + 18}" class="map-city" font-size="10.5" fill="#2C2523">${labels.destinationCity}</text>
 
   <!-- Avión (apunta a +x para que autoRotate funcione) -->
   <g id="plane" opacity="0">

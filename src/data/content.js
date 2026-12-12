@@ -13,17 +13,21 @@
  * revisalas allí también.
  */
 
-/** Cómo llamamos a la homenajeada en los textos. */
-export const RECIPIENT_NAME = 'Abu';
-/** Nombres de quienes mandan los audios. */
+/** Cómo llamamos a la homenajeada en los textos generales.
+ *  (Excepción: los corazones de Noha dicen "Abu", que es como la llama él.) */
+export const RECIPIENT_NAME = 'Ceci';
+/** Quienes mandan la postal. */
 export const GRANDSON_NAME = 'Noha';
-export const PARTNER_NAME = 'Gonzalo';
+export const PARTNER_NAME = 'Gonza';
+export const THIRD_SENDER_NAME = 'Lucho';
+/** "Noha, Gonza y Lucho" — para remitente y firma. */
+const SENDERS = `${GRANDSON_NAME}, ${PARTNER_NAME} y ${THIRD_SENDER_NAME}`;
 
-/** Duración del vuelo en segundos (Escena 2). */
-export const FLIGHT_DURATION = 10;
+/** Duración del vuelo en segundos (Escena 2). Las fotos se reparten solas en este tiempo. */
+export const FLIGHT_DURATION = 15.5;
 
 /** Duración del vuelo si el sistema pide "reducir movimiento". */
-export const FLIGHT_DURATION_REDUCED = 4;
+export const FLIGHT_DURATION_REDUCED = 5;
 
 /** Colores del confeti al aterrizar (paleta DESIGN.md + guiño celeste). */
 export const CONFETTI_COLORS = ['#D95D4E', '#E09F3E', '#FAF6F0', '#8BB8E8'];
@@ -41,7 +45,7 @@ export const content = {
     to: RECIPIENT_NAME,
     toLabel: 'Para',
     fromLabel: 'Desde',
-    from: `España · ${GRANDSON_NAME} y ${PARTNER_NAME}`,
+    from: `En España · ${SENDERS}`,
     buttonLabel: 'Abrir regalo',
     loadingLabel: 'Preparando el viaje…',
     stamp: {
@@ -56,20 +60,23 @@ export const content = {
     kicker: 'En vuelo',
     title: `Rumbo a vos, ${RECIPIENT_NAME}`,
     origin: 'España',
-    originCity: 'Madrid',
+    originCity: 'Valencia',
     destination: 'Argentina',
-    destinationCity: 'Buenos Aires',
+    destinationCity: 'Mendoza',
+    recipient: RECIPIENT_NAME, // solo para el aria-label del mapa
     skipLabel: 'Saltar viaje',
     flyingStatus: 'Cruzando el océano con un montón de recuerdos',
   },
 
-  // Fotos del vuelo y de la galería. rotation en grados (inclinación alterna).
+  // Fotos del vuelo y de la galería (6). rotation en grados (inclinación alterna).
+  // caption: corto (máx. ~18 caracteres) para que entre en la Polaroid del vuelo sin cortarse.
   memories: [
     { src: './assets/img/placeholder-1.svg', caption: 'Aquel verano juntos', rotation: -2 }, // final: './assets/img/foto-1.jpg'
     { src: './assets/img/placeholder-2.svg', caption: 'Tu risa de siempre', rotation: 2 }, // final: './assets/img/foto-2.jpg'
-    { src: './assets/img/placeholder-3.svg', caption: 'Mates y charlas largas', rotation: -1.5 }, // final: './assets/img/foto-3.jpg'
+    { src: './assets/img/placeholder-3.svg', caption: 'Mates y charlas', rotation: -1.5 }, // final: './assets/img/foto-3.jpg'
     { src: './assets/img/placeholder-4.svg', caption: 'La familia entera', rotation: 1.5 }, // final: './assets/img/foto-4.jpg'
-    { src: './assets/img/placeholder-5.svg', caption: 'Hasta el próximo abrazo', rotation: -2 }, // final: './assets/img/foto-5.jpg'
+    { src: './assets/img/placeholder-5.svg', caption: 'Domingos en casa', rotation: -2 }, // final: './assets/img/foto-5.jpg'
+    { src: './assets/img/placeholder-6.svg', caption: 'Hasta muy pronto', rotation: 2 }, // final: './assets/img/foto-6.jpg'
   ],
 
   // ── Escena 3: El aterrizaje y los 4 corazones ───────────────────────────
@@ -82,7 +89,8 @@ export const content = {
     galleryTitle: 'Las fotos del viaje',
     galleryHint: 'Deslizá para verlas con calma',
     replayLabel: 'Volver a ver el viaje',
-    signature: `Con todo nuestro amor, ${GRANDSON_NAME} y ${PARTNER_NAME}`,
+    signature: `Con todo nuestro amor, ${SENDERS}`,
+    heartsAria: `Mensajes de voz para ${RECIPIENT_NAME}`,
     // Mensajes para el lector de pantalla (aria-live)
     announcePlaying: 'Reproduciendo',
     announcePaused: 'Mensaje pausado',
@@ -119,6 +127,53 @@ export const content = {
       label: 'Te esperamos por acá',
       audioSrc: './assets/audio/placeholder-pareja-2.wav', // final: './assets/audio/pareja-2.mp3'
       theme: 'terracotta',
+    },
+  ],
+
+  // ── Escena 3: las 3 cartitas (debajo de la galería) ─────────────────────
+  // Textos provisionales: reemplazá title/body/signature por las cartas reales.
+  // body: array de párrafos (cada string es un párrafo).
+  lettersIntro: 'P.D. Guardamos 3 cartitas para vos',
+  lettersUi: {
+    sectionAria: `Cartitas para ${RECIPIENT_NAME}`,
+    openPrefix: 'Abrir la carta de', // aria-label: "Abrir la carta de Noha"
+    readSuffix: 'ya leída',
+    fromLabel: 'Carta de', // encabezado pequeño del papel: "Carta de Noha"
+    closeLabel: 'Cerrar',
+    closeAria: 'Cerrar la carta',
+  },
+  letters: [
+    {
+      id: 'carta-noha',
+      from: GRANDSON_NAME,
+      title: 'Querida Abu',
+      body: [
+        'Te escribo desde acá, del otro lado del mar, para decirte que te extraño un montón y que cada vez que veo una foto tuya me acuerdo de tus abrazos.',
+        'Prometo contarte todo cuando nos veamos: lo que aprendí, lo que juego y todo lo que te guardé para mostrarte.',
+        '¡Que tengas el cumple más lindo del mundo!',
+      ],
+      signature: `Te quiere, ${GRANDSON_NAME}`,
+    },
+    {
+      id: 'carta-gonza',
+      from: PARTNER_NAME,
+      title: `Para vos, ${RECIPIENT_NAME}`,
+      body: [
+        'Un año más y la distancia sigue sin poder con el cariño. Gracias por estar siempre, aunque sea del otro lado de la pantalla.',
+        'Ojalá este día venga lleno de mate, risas y gente linda alrededor. Acá te estamos pensando y brindando por vos.',
+      ],
+      signature: `Un abrazo enorme, ${PARTNER_NAME}`,
+    },
+    {
+      id: 'carta-lucho',
+      from: THIRD_SENDER_NAME,
+      title: `¡Feliz cumple, ${RECIPIENT_NAME}!`,
+      body: [
+        'No quería quedarme sin escribirte unas líneas. Sos de esas personas que hacen que todo se sienta más cerca, aunque haya un océano en el medio.',
+        'Te mando un abrazo bien apretado y las ganas de festejarlo juntos muy pronto.',
+        'Que se cumplan todos tus deseos.',
+      ],
+      signature: `Con cariño, ${THIRD_SENDER_NAME}`,
     },
   ],
 };
