@@ -6,18 +6,21 @@
 import './style.css';
 import { gsap } from 'gsap';
 import confetti from 'canvas-confetti';
-import { createElement, MailOpen, FastForward, RotateCcw, Play, Headphones } from 'lucide';
+import { createElement, MailOpen, FastForward, RotateCcw, Play, Headphones, Rotate3d, Sun, Moon } from 'lucide';
 
 import { content, FLIGHT_DURATION, FLIGHT_DURATION_REDUCED, CONFETTI_COLORS } from './data/content.js';
 import { createMapSvg } from './components/mapSvg.js';
-import { stampSvg, heartRingSvg, equalizerSvg, playedBadgeSvg, sparkleSvg, envelopeSvg } from './components/postalSvgs.js';
+import { stampSvg, heartRingSvg, equalizerSvg, playedBadgeSvg, sparkleSvg, envelopeSvg, candleIconSvg } from './components/postalSvgs.js';
 import { preloadImages, waitForPreload } from './modules/preloader.js';
 import { registerHearts, toggle, stop, unlock } from './modules/audio.js';
 import { createFlight } from './modules/flight.js';
 import { initLetters } from './modules/letters.js';
+import { initFinale } from './modules/finale.js';
+import { initClock } from './modules/clock.js';
+import { initGalleryFlip } from './modules/gallery.js';
 import sfx from './modules/sfx.js';
 
-const { intro, flight: flightText, memories, celebration, hearts, letters, lettersIntro, lettersUi } = content;
+const { intro, flight: flightText, memories, celebration, hearts, letters, lettersIntro, lettersUi, distance, finale } = content;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── Utilidades ───────────────────────────────────────────────────────────────
@@ -118,6 +121,89 @@ function heartCardTemplate(h) {
 </button>`;
 }
 
+// Marca de agua del dorso ("laboratorio fotográfico"), como fondo SVG: sin nodos hijos
+// transformados dentro de la cara (en Safari podrían ignorar backface-visibility).
+const photoLabBg = (label) => {
+  const t = esc(String(label || '').toUpperCase());
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='120'><g transform='rotate(-24 130 60)' font-family='Helvetica,Arial,sans-serif' font-size='8.5' font-weight='700' letter-spacing='2.2' fill='#8BB8E8' fill-opacity='.14'><text x='-60' y='30'>${t}</text><text x='0' y='72'>${t}</text><text x='-90' y='114'>${t}</text></g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}")`;
+};
+const PHOTO_LAB_BG = photoLabBg(celebration.photoLab);
+
+function flipCardTemplate(m, i) {
+  const n = String(i + 1).padStart(2, '0');
+  const total = String(memories.length).padStart(2, '0');
+  return `
+<div class="flip-card" style="--tilt:${Number(m.rotation) || 0}deg">
+  <button type="button" class="flip-btn" data-flip-index="${i}" aria-pressed="false"
+          aria-label="${esc(celebration.flipAriaFront)}: ${esc(m.caption)}">
+    <span class="flip-inner">
+      <span class="flip-face flip-front polaroid">
+        <span class="washi ${i % 2 ? 'washi--sky' : ''}" aria-hidden="true"></span>
+        <img src="${esc(m.src)}" alt="" width="900" height="900" decoding="async" draggable="false"
+             class="block w-full aspect-square object-cover bg-land" />
+        <span class="polaroid-caption">${esc(m.caption)}</span>
+        <span class="flip-corner" aria-hidden="true">${icon(Rotate3d, 14)}</span>
+      </span>
+      <span class="flip-face flip-back" aria-hidden="true" style="--lab:${PHOTO_LAB_BG.replace(/"/g, '&quot;')}">
+        <span class="back-meta"><span>N.º ${n}/${total}</span><span class="back-mark"></span></span>
+        <span class="back-date">${esc(m.date || '')}</span>
+        <svg class="back-pencil" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 5 C 18 3 30 6.2 46 4.4 S 78 2.8 92 4.6 S 110 5.4 118 3.6" fill="none" stroke="#8C7F77" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".7"/>
+        </svg>
+        <span class="back-note">${esc(m.backNote || '')}</span>
+        <svg class="back-heart" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 19.5c-.9-.6-7.5-4.6-7.5-9.6 0-2.4 1.8-4.2 4-4.2 1.5 0 2.7.8 3.4 1.9.7-1.1 1.9-1.9 3.4-1.9 2.2 0 4 1.8 4 4.2 0 5-6.4 9-7.3 9.6Z" fill="none" stroke="#D95D4E" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".75"/>
+        </svg>
+      </span>
+    </span>
+  </button>
+</div>`;
+}
+
+function distanceTemplate() {
+  if (!distance) return '';
+  const [a, b] = distance.cities || [];
+  const city = (c, side) => `
+      <div class="dist-clock dist-clock--${side}" data-clock-city="${esc(c.id)}" data-daypart="day">
+        <span class="dist-clock-row">
+          <span class="dist-dayicon dist-dayicon--sun">${icon(Sun, 15)}</span>
+          <span class="dist-dayicon dist-dayicon--moon">${icon(Moon, 14)}</span>
+          <span class="dist-time">--:--</span>
+        </span>
+        <span class="dist-clock-sub"><span class="dist-daypart-label">${esc(distance.dayLabel)}</span> · ${esc(c.country || c.name)}</span>
+      </div>`;
+  return `
+  <section class="hearts-rest mt-10" aria-label="${esc(distance.ariaLabel)}">
+    <div class="dist-stamp">
+      <div class="dist-inner">
+        <p class="dist-kicker">${esc(distance.kicker)}</p>
+        <p class="dist-km">${esc(distance.km)}</p>
+        <div class="dist-route">
+          <span class="dist-city">${esc(a?.name)}</span>
+          <svg class="dist-arc" viewBox="0 0 120 22" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M3 18 Q 60 -4 117 18" fill="none" stroke="#D95D4E" stroke-width="1.4" stroke-dasharray="3 3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            <circle cx="3" cy="18" r="2.6" fill="#E09F3E"/><circle cx="117" cy="18" r="2.6" fill="#D95D4E"/>
+          </svg>
+          <span class="dist-city">${esc(b?.name)}</span>
+        </div>
+        <div class="dist-times" hidden>
+          ${a ? city(a, 'a') : ''}
+          <span class="dist-now">${esc(distance.nowLabel)}</span>
+          ${b ? city(b, 'b') : ''}
+        </div>
+        <p class="dist-phrase">${esc(distance.phrase)}</p>
+      </div>
+      <svg class="dist-postmark" viewBox="0 0 70 70" aria-hidden="true">
+        <g fill="none" stroke="#2C2523" stroke-opacity=".28" stroke-width="1.1">
+          <circle cx="35" cy="35" r="24"/><circle cx="35" cy="35" r="17" stroke-dasharray="2 2.6"/>
+        </g>
+        <path d="M27 36.5 L41.5 31 L43.5 33 L35 37.5 L37 43 L35.4 43.6 L32.2 38.8 L28.6 39.6 Z" fill="#2C2523" fill-opacity=".3"/>
+      </svg>
+    </div>
+  </section>`;
+}
+
 const ENVELOPE_TILTS = [-3, 2, -1.5];
 
 function envelopeTemplate(l, i) {
@@ -157,21 +243,31 @@ function heartsTemplate() {
     ${hearts.map(heartCardTemplate).join('')}
   </div>
 
+  ${distanceTemplate()}
+
   <section class="hearts-rest mt-10" aria-labelledby="gallery-title">
     <div>
       <h3 id="gallery-title" class="font-display font-bold text-[1.3rem] leading-tight text-ink">${esc(celebration.galleryTitle)}</h3>
       <p class="mt-1 text-[0.85rem] text-ink-soft">${esc(celebration.galleryHint)}</p>
     </div>
-    <div class="gallery" tabindex="0" aria-label="${esc(celebration.galleryTitle)}">
-      ${memories.map((m, i) => polaroidTemplate(m, i, 'gallery-polaroid')).join('')}
+    <div class="gallery" tabindex="0" role="group" aria-label="${esc(celebration.galleryTitle)}">
+      ${memories.map(flipCardTemplate).join('')}
     </div>
+    <p class="flip-hint">${icon(Rotate3d, 15)}<span>${esc(celebration.flipHint)}</span></p>
   </section>
 
   ${lettersTemplate()}
 
   <footer class="hearts-rest mt-8 pb-2 text-center">
     <p class="font-display italic text-[1rem] text-ink-soft">${esc(celebration.signature)}</p>
-    <button id="replay-btn" type="button" class="btn-ghost mt-4 mx-auto">
+    ${
+      finale
+        ? `<button id="finale-btn" type="button" class="btn-primary finale-btn mt-6" aria-haspopup="dialog">
+      <span class="inline-flex items-center gap-2.5">${candleIconSvg(22)}<span>${esc(finale.buttonLabel)}</span></span>
+    </button>`
+        : ''
+    }
+    <button id="replay-btn" type="button" class="btn-ghost mt-3 mx-auto">
       ${icon(RotateCcw, 16)}<span>${esc(celebration.replayLabel)}</span>
     </button>
   </footer>
@@ -198,6 +294,8 @@ const skipBtn = document.querySelector('#skip-btn');
 const replayBtn = document.querySelector('#replay-btn');
 const grid = document.querySelector('#hearts-grid');
 const lettersList = document.querySelector('#letters-list');
+const finaleBtn = document.querySelector('#finale-btn');
+const postalRoot = document.querySelector('main.postal');
 
 // Precarga silenciosa desde el primer segundo
 const preload = preloadImages(memories.map((m) => m.src));
@@ -207,7 +305,24 @@ registerHearts(hearts, grid, document.querySelector('#live'), celebration);
 
 // Cartitas: un único modal y listeners delegados, creados una sola vez.
 const lettersUiCtl = lettersList
-  ? initLetters({ list: lettersList, letters, ui: lettersUi, inertRoot: document.querySelector('main.postal'), reduced: reducedMotion })
+  ? initLetters({ list: lettersList, letters, ui: lettersUi, inertRoot: postalRoot, reduced: reducedMotion })
+  : null;
+
+// Galería: Polaroids con dorso (giro 3D al tocar).
+const galleryFlip = initGalleryFlip({
+  gallery: scenes.hearts.querySelector('.gallery'),
+  memories,
+  ui: celebration,
+  reduced: reducedMotion,
+});
+
+// Sello de distancia: hora en vivo de ambas ciudades (un único temporizador).
+const distRoot = scenes.hearts.querySelector('.dist-stamp');
+const clock = distRoot ? initClock({ root: distRoot, cities: distance.cities, labels: distance }) : null;
+
+// Vela final: un único modal, creado una vez.
+const finaleCtl = finale
+  ? initFinale({ text: finale, colors: CONFETTI_COLORS, inertRoot: postalRoot, reduced: reducedMotion, onReplay: () => replayJourney() })
   : null;
 
 function showScene(name) {
@@ -250,6 +365,8 @@ function getFlight() {
     onReveal: () => {
       showScene('hearts');
       fireConfetti();
+      clock?.refresh();
+      galleryFlip.armHint();
     },
   });
   return flight;
@@ -291,12 +408,16 @@ grid.addEventListener('click', (e) => {
   if (card) toggle(card.dataset.heartId);
 });
 
-replayBtn.addEventListener('click', () => {
+function replayJourney() {
   lettersUiCtl?.close(true); // si hubiera una carta abierta, se cierra sin animación
+  finaleCtl?.close(true); // ídem con la vela
+  galleryFlip.reset(); // todas las fotos vuelven al frente
   stop();
   showScene('flight');
   getFlight().restart();
-});
+}
+replayBtn.addEventListener('click', replayJourney);
+finaleBtn?.addEventListener('click', () => finaleCtl?.open(finaleBtn));
 
 // Entrada suave de la postal
 if (!reducedMotion) {

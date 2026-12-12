@@ -152,3 +152,95 @@ export function envelopeSvg(uid) {
   </g>
 </svg>`;
 }
+
+/** Velita de línea (icono del botón "Terminar este viaje"), hereda currentColor. */
+export function candleIconSvg(size = 22) {
+  return `
+<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 2.6c1.7 2.1 2.6 3.6 2.6 4.9a2.6 2.6 0 0 1-5.2 0c0-1.3.9-2.8 2.6-4.9Z" fill="currentColor" stroke="none"/>
+  <path d="M12 10.2v1.6"/>
+  <rect x="8.6" y="11.8" width="6.8" height="9" rx="1.4"/>
+  <path d="M8.8 15.4l6.4-2.2M8.8 19l6.4-2.2" stroke-width="1.3"/>
+  <path d="M5.5 21h13"/>
+</svg>`;
+}
+
+/**
+ * Vela encendida (modal final). viewBox 160x240. Capas, de atrás hacia adelante:
+ *  - .halo-wrap > .candle-halo   : halo cálido (GSAP apaga el wrap; CSS late el interior)
+ *  - .candle-body                : vela a rayas suaves + cera derretida + plato
+ *  - .wick                       : pabilo
+ *  - .smoke                      : hilos de humo (ocultos hasta apagarla)
+ *  - .flame-wrap > .flame        : llama con degradado #E09F3E → #D95D4E (GSAP / CSS flicker)
+ * El origen de transformación de la llama es su base (80, 104).
+ */
+export function candleSceneSvg() {
+  return `
+<svg class="candle-svg" viewBox="0 0 160 240" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="cdl-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F6CB74" stop-opacity=".75"/>
+      <stop offset=".45" stop-color="#E09F3E" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#E09F3E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cdl-flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E09F3E"/>
+      <stop offset=".55" stop-color="#E4823F"/>
+      <stop offset="1" stop-color="#D95D4E"/>
+    </linearGradient>
+    <linearGradient id="cdl-core" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF4D6"/>
+      <stop offset="1" stop-color="#F6CB74"/>
+    </linearGradient>
+    <linearGradient id="cdl-shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".55"/>
+      <stop offset=".35" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".75" stop-color="#2C2523" stop-opacity="0"/>
+      <stop offset="1" stop-color="#2C2523" stop-opacity=".09"/>
+    </linearGradient>
+    <clipPath id="cdl-stick"><rect x="62" y="116" width="36" height="92" rx="6"/></clipPath>
+  </defs>
+
+  <g class="halo-wrap"><circle class="candle-halo" cx="80" cy="80" r="64" fill="url(#cdl-halo)"/></g>
+  <!-- anillo de invitación al toque, alrededor de la llama -->
+  <g class="tap-ring-wrap"><circle class="tap-ring" cx="80" cy="74" r="36" fill="none" stroke="#E09F3E" stroke-width="1.2" stroke-dasharray="2 4" stroke-linecap="round"/></g>
+
+  <!-- plato -->
+  <ellipse cx="80" cy="214" rx="56" ry="10" fill="#EFE6D8"/>
+  <ellipse cx="80" cy="211" rx="44" ry="6.5" fill="#F7F1E8" stroke="#E2D3BF" stroke-width="1"/>
+
+  <!-- vela a rayas suaves -->
+  <g class="candle-body">
+    <rect x="62" y="116" width="36" height="92" rx="6" fill="#FFFDF8"/>
+    <g clip-path="url(#cdl-stick)">
+      <path d="M50 150 L110 126 L110 140 L50 164 Z M50 182 L110 158 L110 172 L50 196 Z M50 214 L110 190 L110 204 L50 228 Z" fill="#F4C9C0"/>
+      <path d="M50 134 L110 110 L110 117 L50 141 Z M50 166 L110 142 L110 149 L50 173 Z M50 198 L110 174 L110 181 L50 205 Z" fill="#F6DDB1"/>
+      <rect x="62" y="116" width="36" height="92" fill="url(#cdl-shade)"/>
+    </g>
+    <!-- cera derretida en la boca -->
+    <path d="M62 122 C62 118 65 115.5 69 115.5 L91 115.5 C95 115.5 98 118 98 122 L98 128 C98 131 95.6 131 95.6 128 L95.6 125 C95.6 123.5 92.6 123.5 92.6 125 L92.6 136 C92.6 139.6 88.6 139.6 88.6 136 L88.6 126 C88.6 124.6 86 124.6 86 126 L86 128.5 C86 131 83 131 83 128.5 L83 125.5 L70 125.5 L70 131 C70 134 66.2 134 66.2 131 L66.2 125 C64.4 125 62 124.4 62 122 Z" fill="#FFFDF8" stroke="#EDE4D8" stroke-width=".8"/>
+    <ellipse cx="80" cy="118" rx="15" ry="2.6" fill="#F7EEDF"/>
+  </g>
+
+  <!-- pabilo -->
+  <path class="wick" d="M80 118 C80 113 81.6 110 80.6 105" fill="none" stroke="#2C2523" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- humo (oculto hasta apagar) -->
+  <g class="smoke-wrap" fill="none" stroke-linecap="round">
+    <path class="smoke smoke--a" d="M80.6 104 C 74 94 87 86 80 75 C 73 64 87 56 80 45 C 75 37 84 30 81 21" stroke="#9C8E86" stroke-width="2.2"/>
+    <path class="smoke smoke--b" d="M80.6 104 C 86 96 76 88 83 79 C 89 71 78 63 84 54 C 88 48 83 42 86 36" stroke="#B9ADA5" stroke-width="1.5"/>
+  </g>
+
+  <!-- llama -->
+  <g class="flame-wrap">
+    <g class="flame">
+      <path d="M80 40 C 87 55 95.5 68 95.5 82 C 95.5 94.5 88.6 104 80 104 C 71.4 104 64.5 94.5 64.5 82 C 64.5 68 73 55 80 40 Z" fill="url(#cdl-flame)"/>
+      <path d="M80 62 C 84 71 88.4 78 88.4 86 C 88.4 94 84.6 99.5 80 99.5 C 75.4 99.5 71.6 94 71.6 86 C 71.6 78 76 71 80 62 Z" fill="url(#cdl-core)"/>
+      <path d="M80.6 105 C 80.9 102 80.2 99.5 80.6 96.5" fill="none" stroke="#7A4A35" stroke-width="2" stroke-linecap="round" stroke-opacity=".55"/>
+    </g>
+  </g>
+  <!-- brasa del pabilo (se enciende un instante al apagar) -->
+  <circle class="ember" cx="80.6" cy="105" r="2.2" fill="#E4823F" opacity="0"/>
+</svg>`;
+}

@@ -70,13 +70,51 @@ export const content = {
 
   // Fotos del vuelo y de la galería (6). rotation en grados (inclinación alterna).
   // caption: corto (máx. ~18 caracteres) para que entre en la Polaroid del vuelo sin cortarse.
+  // date + backNote: el "dorso" de la foto en la galería de la Escena 3 (se ve al tocarla).
+  //   backNote: 1–2 líneas cortas (~90 caracteres) para que entren en el dorso sin cortarse.
   memories: [
-    { src: './assets/img/placeholder-1.svg', caption: 'Aquel verano juntos', rotation: -2 }, // final: './assets/img/foto-1.jpg'
-    { src: './assets/img/placeholder-2.svg', caption: 'Tu risa de siempre', rotation: 2 }, // final: './assets/img/foto-2.jpg'
-    { src: './assets/img/placeholder-3.svg', caption: 'Mates y charlas', rotation: -1.5 }, // final: './assets/img/foto-3.jpg'
-    { src: './assets/img/placeholder-4.svg', caption: 'La familia entera', rotation: 1.5 }, // final: './assets/img/foto-4.jpg'
-    { src: './assets/img/placeholder-5.svg', caption: 'Domingos en casa', rotation: -2 }, // final: './assets/img/foto-5.jpg'
-    { src: './assets/img/placeholder-6.svg', caption: 'Hasta muy pronto', rotation: 2 }, // final: './assets/img/foto-6.jpg'
+    {
+      src: './assets/img/placeholder-1.svg', // final: './assets/img/foto-1.jpg'
+      caption: 'Aquel verano juntos',
+      rotation: -2,
+      date: 'Verano 2024',
+      backNote: 'Ese día no paramos de reírnos. Todavía tengo arena en las zapatillas.',
+    },
+    {
+      src: './assets/img/placeholder-2.svg', // final: './assets/img/foto-2.jpg'
+      caption: 'Tu risa de siempre',
+      rotation: 2,
+      date: 'Otoño 2023',
+      backNote: 'Con esa risa se te ilumina la cara entera. No la cambies nunca.',
+    },
+    {
+      src: './assets/img/placeholder-3.svg', // final: './assets/img/foto-3.jpg'
+      caption: 'Mates y charlas',
+      rotation: -1.5,
+      date: 'Invierno 2023',
+      backNote: 'El mate se enfrió tres veces y la charla seguía. Así son las buenas tardes.',
+    },
+    {
+      src: './assets/img/placeholder-4.svg', // final: './assets/img/foto-4.jpg'
+      caption: 'La familia entera',
+      rotation: 1.5,
+      date: 'Navidad 2023',
+      backNote: 'Costó un montón que saliéramos todos mirando. Valió la pena.',
+    },
+    {
+      src: './assets/img/placeholder-5.svg', // final: './assets/img/foto-5.jpg'
+      caption: 'Domingos en casa',
+      rotation: -2,
+      date: 'Primavera 2024',
+      backNote: 'Olor a asado, sobremesa larga y nadie con ganas de irse.',
+    },
+    {
+      src: './assets/img/placeholder-6.svg', // final: './assets/img/foto-6.jpg'
+      caption: 'Hasta muy pronto',
+      rotation: 2,
+      date: 'Diciembre 2024',
+      backNote: 'La despedida en el aeropuerto. Ya falta menos para el próximo abrazo.',
+    },
   ],
 
   // ── Escena 3: El aterrizaje y los 4 corazones ───────────────────────────
@@ -88,6 +126,10 @@ export const content = {
     playedLabel: 'Escuchado',
     galleryTitle: 'Las fotos del viaje',
     galleryHint: 'Deslizá para verlas con calma',
+    flipHint: 'Tocá una foto para darla vuelta',
+    flipAriaFront: 'Dar vuelta la foto', // aria-label: "Dar vuelta la foto: Aquel verano juntos"
+    flipAriaBack: 'Volver al frente de la foto',
+    photoLab: 'Laboratorio fotográfico · Revelado con cariño', // marca de agua del dorso
     replayLabel: 'Volver a ver el viaje',
     signature: `Con todo nuestro amor, ${SENDERS}`,
     heartsAria: `Mensajes de voz para ${RECIPIENT_NAME}`,
@@ -96,6 +138,25 @@ export const content = {
     announcePaused: 'Mensaje pausado',
     announceEnded: 'Mensaje terminado',
     announceError: 'No se pudo reproducir este mensaje',
+  },
+
+  // ── Escena 3: sello de distancia y hora en vivo (entre corazones y galería) ──
+  // km: texto tal cual se muestra. Nota: la distancia ortodrómica (círculo máximo)
+  // Valencia–Mendoza es ≈ 10.690 km; se dejó 10.270 km a pedido. Cambiala acá si querés.
+  // timeZone: identificadores IANA. Si el navegador no los soporta, se ocultan las horas
+  // y quedan la distancia y la frase.
+  distance: {
+    km: '10.270 km',
+    kicker: 'Correo aéreo · Distancia',
+    phrase: 'A 10.270 km, pero siempre cerquita tuyo',
+    nowLabel: 'Ahora mismo',
+    dayLabel: 'de día',
+    nightLabel: 'de noche',
+    ariaLabel: 'Distancia y hora actual en Valencia y Mendoza',
+    cities: [
+      { id: 'valencia', name: 'Valencia', country: 'España', timeZone: 'Europe/Madrid' },
+      { id: 'mendoza', name: 'Mendoza', country: 'Argentina', timeZone: 'America/Argentina/Mendoza' },
+    ],
   },
 
   // theme: 'amber' (nieto) | 'terracotta' (pareja)
@@ -142,6 +203,23 @@ export const content = {
     closeLabel: 'Cerrar',
     closeAria: 'Cerrar la carta',
   },
+  // ── Escena 3: la vela de cumpleaños (el final de la postal) ────────────
+  finale: {
+    buttonLabel: 'Terminar este viaje',
+    kicker: 'Antes de despedirnos',
+    prompt: 'Antes de irte, pedí un deseo y tocá la llama para apagarla',
+    tapHint: 'Tocá la llama',
+    promptSignature: `Con todo nuestro amor · ${SENDERS}`,
+    flameAria: 'Apagar la vela',
+    wishKicker: 'Deseo pedido',
+    wishMessage: `¡Deseo pedido! Feliz cumple, ${RECIPIENT_NAME}. Te queremos muchísimo.`,
+    signature: SENDERS,
+    backLabel: 'Volver a la postal',
+    replayLabel: 'Volver a ver el viaje',
+    closeAria: 'Cerrar',
+    dialogAria: 'La vela de cumpleaños',
+  },
+
   letters: [
     {
       id: 'carta-noha',
