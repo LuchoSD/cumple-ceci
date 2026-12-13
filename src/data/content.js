@@ -5,7 +5,7 @@
  * Reglas:
  *  - Rutas SIEMPRE relativas: './assets/...' (nunca '/assets/...'), requisito de GitHub Pages.
  *  - Las fotos/audios reales van en public/assets/img y public/assets/audio.
- *  - Mientras no existan, se usan los placeholders actuales (comentada al lado la ruta final).
+ *  - Audios: .mp3 normalizados con la skill media-prep (originales en raw/, fuera del repo).
  *  - memories = galería completa; flightOrder elige qué fotos (y en qué orden) salen en el vuelo.
  *
  * Nota: las etiquetas Open Graph (og:title, og:image...) viven en index.html
@@ -215,29 +215,29 @@ export const content = {
     {
       id: 'nieto-1',
       sender: GRANDSON_NAME,
-      label: 'Te extraño, Abu',
-      audioSrc: './assets/audio/placeholder-nieto-1.wav', // final: './assets/audio/nieto-1.mp3'
+      label: 'Directo del corazón de Noha',
+      audioSrc: './assets/audio/nieto-1.mp3',
       theme: 'amber',
     },
     {
       id: 'nieto-2',
       sender: GRANDSON_NAME,
-      label: '¡Feliz cumple, Abu!',
-      audioSrc: './assets/audio/placeholder-nieto-2.wav', // final: './assets/audio/nieto-2.mp3'
+      label: 'Amor de tu nieto',
+      audioSrc: './assets/audio/nieto-2.mp3',
       theme: 'amber',
     },
     {
       id: 'pareja-1',
       sender: PARTNER_NAME,
-      label: 'Un abrazo enorme',
-      audioSrc: './assets/audio/placeholder-pareja-1.wav', // final: './assets/audio/pareja-1.mp3'
+      label: 'Directo del corazón de Gonza',
+      audioSrc: './assets/audio/pareja-1.mp3',
       theme: 'terracotta',
     },
     {
       id: 'pareja-2',
       sender: PARTNER_NAME,
-      label: 'Te esperamos por acá',
-      audioSrc: './assets/audio/placeholder-pareja-2.wav', // final: './assets/audio/pareja-2.mp3'
+      label: 'Unas palabras de amor de tu hijo',
+      audioSrc: './assets/audio/pareja-2.mp3',
       theme: 'terracotta',
     },
   ],
@@ -275,32 +275,31 @@ export const content = {
     {
       id: 'carta-noha',
       from: GRANDSON_NAME,
-      title: 'Querida Abu',
+      title: 'Querida abuela',
       body: [
-        'Te escribo desde acá, del otro lado del mar, para decirte que te extraño un montón y que cada vez que veo una foto tuya me acuerdo de tus abrazos.',
-        'Prometo contarte todo cuando nos veamos: lo que aprendí, lo que juego y todo lo que te guardé para mostrarte.',
-        '¡Que tengas el cumple más lindo del mundo!',
+        'Hola, abuela. ¡Feliz cumpleaños!',
+        'Espero que la pases bien. Te amo y te extraño mucho, y quiero que sepas que cuando yo la estaba pasando mal, justo llegaste vos. Desde que llegaste, me cambió totalmente la vida. Aunque me haya venido para España, eso no significa que no te quiera. Siempre te he querido y te he amado mucho. Y que sepas que, si siempre necesitás algo, me podés decir a mí. Y que sepas que te amo y te extraño, y siempre vas a estar bienvenida en España.',
       ],
-      signature: `Te quiere, ${GRANDSON_NAME}`,
+      signature: `Te amo, ${GRANDSON_NAME}`,
     },
     {
       id: 'carta-gonza',
       from: PARTNER_NAME,
-      title: `Para vos, ${RECIPIENT_NAME}`,
+      title: `Para vos, ma`,
       body: [
-        'Un año más y la distancia sigue sin poder con el cariño. Gracias por estar siempre, aunque sea del otro lado de la pantalla.',
-        'Ojalá este día venga lleno de mate, risas y gente linda alrededor. Acá te estamos pensando y brindando por vos.',
+        '¡Feliz cumpleaños, mami!',
+        'Disfrutá mucho en tu día. Sabés que, a pesar de la distancia, estoy/estamos para toda la vida en lo que necesites. Ojalá pudiera estar ahora con vos para abrazarte y poder compartir, pero ya habrá otros momentos. Te quiero y te amo muchísimo. Gracias por ser la mejor compañera/amiga/madre de todas.',
       ],
-      signature: `Un abrazo enorme, ${PARTNER_NAME}`,
+      signature: `Con mucho amor, ${PARTNER_NAME}`,
     },
     {
       id: 'carta-lucho',
       from: THIRD_SENDER_NAME,
       title: `¡Feliz cumple, ${RECIPIENT_NAME}!`,
       body: [
-        'No quería quedarme sin escribirte unas líneas. Sos de esas personas que hacen que todo se sienta más cerca, aunque haya un océano en el medio.',
-        'Te mando un abrazo bien apretado y las ganas de festejarlo juntos muy pronto.',
-        'Que se cumplan todos tus deseos.',
+        'Te deseo que tengas un hermoso día, y que esta nueva etapa sea hermosa y llena de cosas lindas para vos.',
+        'No alcanzan las palabras para expresarme, pero gracias por ser la gran persona que sos y por haber llegado a nuestras vidas. Te merecés todo lo mejor.',
+        'Espero que te guste este pequeño regalito, y deseo que se cumplan todos tus deseos.',
       ],
       signature: `Con cariño, ${THIRD_SENDER_NAME}`,
     },
