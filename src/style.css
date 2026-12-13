@@ -196,6 +196,8 @@
   opacity: 0;
   will-change: transform, opacity;
 }
+/* Foto apaisada (content.memories[].aspect): marco horizontal, más ancho para que se lean las caras */
+.stage-polaroid.polaroid--wide { width: 60%; }
 .polaroid-caption {
   position: absolute;
   inset-inline: 0.5rem;
@@ -348,6 +350,7 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
+.gallery { align-items: center; }
 .gallery::-webkit-scrollbar { display: none; }
 .gallery:focus-visible { outline-offset: -3px; }
 .gallery-polaroid {
@@ -367,6 +370,7 @@
   scroll-snap-align: center;
   transform: rotate(var(--tilt, 0deg));
 }
+.flip-card--wide { flex-basis: 86%; }
 .flip-btn {
   display: block;
   width: 100%;
@@ -474,6 +478,12 @@
   color: #5A4D47;
 }
 .back-heart { width: 20px; height: 20px; margin: 0.7rem 0 0 auto; }
+/* Dorso de las apaisadas: más bajo, así que se compacta un poco */
+.flip-card--wide .flip-back { padding: 0.8rem 1rem 0.7rem; }
+.flip-card--wide .back-date { font-size: 1.2rem; }
+.flip-card--wide .back-pencil { margin: 0.25rem 0 0.4rem; }
+.flip-card--wide .back-note { font-size: 0.95rem; line-height: 1.32; padding-right: 1.6rem; }
+.flip-card--wide .back-heart { position: absolute; right: 0.9rem; bottom: 0.75rem; margin: 0; }
 .flip-hint {
   display: flex;
   margin-bottom: 1rem;

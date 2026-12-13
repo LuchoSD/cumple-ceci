@@ -47,6 +47,27 @@ const POLAROID_SLOTS = [
   { left: '52%', top: '57%' },
   { left: '4%', top: '6%' },
 ];
+// Polaroids apaisadas en el vuelo: más anchas, así que se corren a la izquierda.
+const POLAROID_SLOTS_WIDE = [
+  { left: '36%', top: '59%' },
+  { left: '4%', top: '6%' },
+];
+
+/** Proporción de la foto según memories[].aspect ('16/9', '4/3', '1.5'...). Por defecto 1 (cuadrada). */
+function photoRatio(m) {
+  const [w, h = 1] = String(m.aspect || '1').split(/[/:]/).map(Number);
+  const r = w / h;
+  return Number.isFinite(r) && r > 0.4 && r < 3 ? r : 1;
+}
+const isWide = (m) => photoRatio(m) > 1.15;
+
+/** <img> de la Polaroid: respeta la proporción real (sin recortar caras) y el encuadre opcional. */
+function photoImg(m, alt) {
+  const r = photoRatio(m);
+  const pos = m.objectPosition ? `;object-position:${esc(m.objectPosition)}` : '';
+  return `<img src="${esc(m.src)}" alt="${esc(alt)}" width="900" height="${Math.round(900 / r)}" decoding="async" draggable="false"
+       class="block w-full object-cover bg-land" style="aspect-ratio:${r.toFixed(4)}${pos}" />`;
+}
 
 // ── Plantillas ───────────────────────────────────────────────────────────────
 function introTemplate() {
@@ -82,12 +103,13 @@ function introTemplate() {
 </section>`;
 }
 
+const slot = (m, i) => (isWide(m) ? POLAROID_SLOTS_WIDE : POLAROID_SLOTS)[i % 2];
+
 function polaroidTemplate(m, i, cls = '') {
   return `
-<figure class="polaroid ${cls}" ${cls.includes('stage-polaroid') ? `style="left:${POLAROID_SLOTS[i % 2].left};top:${POLAROID_SLOTS[i % 2].top}"` : `style="transform:rotate(${Number(m.rotation) || 0}deg)"`}>
+<figure class="polaroid ${cls} ${isWide(m) ? 'polaroid--wide' : ''}" ${cls.includes('stage-polaroid') ? `style="left:${slot(m, i).left};top:${slot(m, i).top}"` : `style="transform:rotate(${Number(m.rotation) || 0}deg)"`}>
   <span class="washi ${i % 2 ? 'washi--sky' : ''}" aria-hidden="true"></span>
-  <img src="${esc(m.src)}" alt="${esc(m.caption)}" width="900" height="900" decoding="async" draggable="false"
-       class="block w-full aspect-square object-cover bg-land" />
+  ${photoImg(m, m.caption)}
   <figcaption class="polaroid-caption">${esc(m.caption)}</figcaption>
 </figure>`;
 }
@@ -146,14 +168,13 @@ function flipCardTemplate(m, i) {
   const n = String(i + 1).padStart(2, '0');
   const total = String(memories.length).padStart(2, '0');
   return `
-<div class="flip-card" style="--tilt:${Number(m.rotation) || 0}deg">
+<div class="flip-card ${isWide(m) ? 'flip-card--wide' : ''}" style="--tilt:${Number(m.rotation) || 0}deg">
   <button type="button" class="flip-btn" data-flip-index="${i}" aria-pressed="false"
           aria-label="${esc(celebration.flipAriaFront)}: ${esc(m.caption)}">
     <span class="flip-inner">
       <span class="flip-face flip-front polaroid">
         <span class="washi ${i % 2 ? 'washi--sky' : ''}" aria-hidden="true"></span>
-        <img src="${esc(m.src)}" alt="" width="900" height="900" decoding="async" draggable="false"
-             class="block w-full aspect-square object-cover bg-land" />
+        ${photoImg(m, '')}
         <span class="polaroid-caption">${esc(m.caption)}</span>
         <span class="flip-corner" aria-hidden="true">${icon(Rotate3d, 14)}</span>
       </span>

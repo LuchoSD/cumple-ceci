@@ -73,6 +73,9 @@ export const content = {
   // date + backNote: el "dorso" de la foto en la galería (se ve al tocarla).
   //   backNote: 1–2 líneas cortas (~90 caracteres) para que entren en el dorso sin cortarse.
   // TODO: caption / date / backNote son provisionales (las fechas salen de info.txt).
+  // aspect (opcional): proporción de la foto, 'ancho/alto' (p. ej. '4/3', '16/9'). Sin él, cuadrada.
+  //   Si es apaisada (> ~1.15) la Polaroid usa un marco horizontal en el vuelo y en la galería.
+  // objectPosition (opcional): encuadre CSS si algo queda cortado (p. ej. '30% 50%', 'left center').
   memories: [
     {
       src: './assets/img/foto-1.jpg',
@@ -97,6 +100,7 @@ export const content = {
     },
     {
       src: './assets/img/foto-4.jpg',
+      aspect: '4/3', // horizontal: marco apaisado, sin recortar caras
       caption: 'Foto 4',
       rotation: 1.5,
       date: '27/07/2022',
@@ -104,6 +108,7 @@ export const content = {
     },
     {
       src: './assets/img/foto-5.jpg',
+      aspect: '4/3', // horizontal: marco apaisado, sin recortar caras
       caption: 'Foto 5',
       rotation: -2,
       date: '08/02/2024',
@@ -111,6 +116,7 @@ export const content = {
     },
     {
       src: './assets/img/foto-6.jpg',
+      aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
       caption: 'Foto 6',
       rotation: 2,
       date: '12/07/2024',
@@ -118,6 +124,7 @@ export const content = {
     },
     {
       src: './assets/img/foto-7.jpg',
+      aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
       caption: 'Foto 7',
       rotation: -1.5,
       date: '16/06/2026',
@@ -125,6 +132,7 @@ export const content = {
     },
     {
       src: './assets/img/foto-8.jpg',
+      aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
       caption: 'Foto 8',
       rotation: 1.5,
       date: 'Fecha',
@@ -139,6 +147,7 @@ export const content = {
     },
     {
       src: './assets/img/foto-10.jpg',
+      aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
       caption: 'Foto 10',
       rotation: 2,
       date: 'Fecha',
@@ -146,6 +155,7 @@ export const content = {
     },
     {
       src: './assets/img/foto-11.jpg',
+      aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
       caption: 'Foto 11',
       rotation: -1.5,
       date: 'Fecha',
