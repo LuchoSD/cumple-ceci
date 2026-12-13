@@ -78,95 +78,103 @@ export const content = {
   // objectPosition (opcional): encuadre CSS si algo queda cortado (p. ej. '30% 50%', 'left center').
   memories: [
     {
+      src: './assets/img/portada.jpg',
+      aspect: '4/3', // horizontal: marco apaisado, sin recortar caras
+      caption: 'Todos juntos',
+      rotation: 1.5,
+      date: '16/06/2026',
+      backNote: 'Un atardecer en la Albufera, los cuatro juntos.', // TODO: texto provisional
+    },
+    {
       src: './assets/img/foto-1.jpg',
-      caption: 'Foto 1',
+      caption: 'Bioparc Valencia',
       rotation: -2,
       date: '18/06/2026',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      backNote: 'Un día que disfruté mucho pasar tiempo con vos.',
     },
     {
       src: './assets/img/foto-2.jpg',
-      caption: 'Foto 2',
+      caption: 'Verano del 2022',
       rotation: 2,
       date: '18/12/2022',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      backNote: 'Una de tantas en casa.',
     },
     {
       src: './assets/img/foto-3.jpg',
-      caption: 'Foto 3',
+      caption: 'Sorpresa 2022',
       rotation: -1.5,
       date: '18/12/2022',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      backNote: 'Disfrutando del reencuentro en tu cumple del 2022, luego de un año sin vernos.',
     },
     {
       src: './assets/img/foto-4.jpg',
       aspect: '4/3', // horizontal: marco apaisado, sin recortar caras
-      caption: 'Foto 4',
+      caption: 'Una de nuestro comienzo',
       rotation: 1.5,
       date: '27/07/2022',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      backNote: 'El año en que empezaste a ser mi abuela, la mejor abuela.',
     },
     {
       src: './assets/img/foto-5.jpg',
       aspect: '4/3', // horizontal: marco apaisado, sin recortar caras
-      caption: 'Foto 5',
+      caption: 'Vacaciones en San Luis',
       rotation: -2,
       date: '08/02/2024',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      backNote: 'Cuando fuimos juntos a San Luis y subimos al Noha a los caballos.',
     },
     {
       src: './assets/img/foto-6.jpg',
       aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
-      caption: 'Foto 6',
+      caption: 'Nuestros desayunos fuera',
       rotation: 2,
       date: '12/07/2024',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      backNote: 'El café es otra cosa que tenemos en común, y los mejores son los que compartimos juntos, fuera y en casa.',
     },
     {
       src: './assets/img/foto-7.jpg',
       aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
-      caption: 'Foto 7',
+      caption: 'Almuerzo en Madrid',
       rotation: -1.5,
       date: '16/06/2026',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      backNote: 'De las mejores últimas fotos que tenemos: disfrutando, recorriendo y conociendo juntos.',
     },
     {
       src: './assets/img/foto-8.jpg',
       aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
-      caption: 'Foto 8',
+      caption: 'Primeras vistas europeas',
       rotation: 1.5,
-      date: 'Fecha',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      date: '25/06/2026',
+      backNote: 'Ese día viajamos en metro, conocimos el centro de Valencia y disfrutamos entre risas y calor. P.D.: la mano infaltable del Noha.',
     },
     {
       src: './assets/img/foto-9.jpg',
-      caption: 'Foto 9',
+      caption: 'Abu y nieto en Madrid',
       rotation: -2,
-      date: 'Fecha',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      date: '04/07/2026',
+      backNote: 'Nuestra visita por Madrid antes de despedirnos.',
     },
     {
       src: './assets/img/foto-10.jpg',
       aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
-      caption: 'Foto 10',
+      caption: 'Verano en Madrid',
       rotation: 2,
-      date: 'Fecha',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      date: '04/07/2026',
+      backNote: 'Ese fue nuestro último día juntos, aprovechando a recorrer y conocer todo lo que más pudimos, entre felicidad, cansancio y mucho calor. Uno de los momentos que más aprecio y extraño, de los tantos que tenemos juntos.',
     },
     {
       src: './assets/img/foto-11.jpg',
       aspect: '16/9', // horizontal: marco apaisado, sin recortar caras
-      caption: 'Foto 11',
+      caption: 'Paisaje Valencia 2026',
       rotation: -1.5,
-      date: 'Fecha',
-      backNote: 'Escribí acá el recuerdo de esta foto.',
+      date: '16/06/2026',
+      backNote: 'La complicidad, el entendimiento y la calidez junto al atardecer.',
     },
   ],
 
   // Fotos que aparecen durante el vuelo (Escena 2), en orden de aparición.
-  // Son números de foto de `memories` (1 = foto-1.jpg). No altera el orden de la galería.
+  // Nombres de archivo de `memories` (así no cambia si agregás o reordenás fotos en la galería).
   // Recomendado: 4–6 fotos para que cada una se vea ~2 s con D = 15.5 s.
-  flightOrder: [7, 11, 1, 5, 3, 4],
+  flightOrder: ['foto-7.jpg', 'foto-11.jpg', 'foto-1.jpg', 'foto-5.jpg', 'foto-3.jpg', 'foto-4.jpg'],
 
   // ── Escena 3: El aterrizaje y los 4 corazones ───────────────────────────
   celebration: {
@@ -278,7 +286,7 @@ export const content = {
       title: 'Querida abuela',
       body: [
         'Hola, abuela. ¡Feliz cumpleaños!',
-        'Espero que la pases bien. Te amo y te extraño mucho, y quiero que sepas que cuando yo la estaba pasando mal, justo llegaste vos. Desde que llegaste, me cambió totalmente la vida. Aunque me haya venido para España, eso no significa que no te quiera. Siempre te he querido y te he amado mucho. Y que sepas que, si siempre necesitás algo, me podés decir a mí. Y que sepas que te amo y te extraño, y siempre vas a estar bienvenida en España.',
+        'Espero que la pases bien. Te amo y te extraño mucho, y quiero que sepas que cuando yo la estaba pasando mal, justo llegaste vos. Desde que llegaste, me cambió totalmente la vida. Aunque me haya venido para España, eso no significa que no te quiera. Siempre te he querido y te he amado mucho. Y que sepas que, si alguna vez necesitás algo, me podés decir a mí. Y que sepas que te amo y te extraño, y siempre vas a estar bienvenida en España.',
       ],
       signature: `Te amo, ${GRANDSON_NAME}`,
     },

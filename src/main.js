@@ -22,11 +22,12 @@ import sfx from './modules/sfx.js';
 
 const { intro, flight: flightText, memories, flightOrder, celebration, hearts, letters, lettersIntro, lettersUi, distance, finale } = content;
 
-// Fotos del vuelo: subconjunto ordenado de memories (flightOrder = números de foto, 1-based).
+// Fotos del vuelo: subconjunto ordenado de memories (flightOrder = nombres de archivo, 'foto-7.jpg').
 // Sin flightOrder válido, vuelan todas. La inclinación alterna de signo en el orden del vuelo.
+const fileName = (src) => String(src).split('/').pop();
 const flightMemories = (() => {
   const picked = (Array.isArray(flightOrder) ? flightOrder : [])
-    .map((n) => memories[Number(n) - 1])
+    .map((name) => memories.find((m) => fileName(m.src) === fileName(name)))
     .filter(Boolean);
   return (picked.length ? picked : memories).map((m, i) => {
     const r = Math.abs(Number(m.rotation) || 0);
@@ -184,7 +185,7 @@ function flipCardTemplate(m, i) {
         <svg class="back-pencil" viewBox="0 0 120 8" preserveAspectRatio="none" aria-hidden="true">
           <path d="M2 5 C 18 3 30 6.2 46 4.4 S 78 2.8 92 4.6 S 110 5.4 118 3.6" fill="none" stroke="#8C7F77" stroke-width="1.3" stroke-linecap="round" stroke-opacity=".7"/>
         </svg>
-        <span class="back-note">${esc(m.backNote || '')}</span>
+        <span class="back-note ${String(m.backNote || '').length > 120 ? 'back-note--long' : ''}">${esc(m.backNote || '')}</span>
         <svg class="back-heart" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 19.5c-.9-.6-7.5-4.6-7.5-9.6 0-2.4 1.8-4.2 4-4.2 1.5 0 2.7.8 3.4 1.9.7-1.1 1.9-1.9 3.4-1.9 2.2 0 4 1.8 4 4.2 0 5-6.4 9-7.3 9.6Z" fill="none" stroke="#D95D4E" stroke-width="1.4" stroke-linejoin="round" stroke-opacity=".75"/>
         </svg>
