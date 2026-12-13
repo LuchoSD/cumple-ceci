@@ -6,7 +6,7 @@
  *  - Rutas SIEMPRE relativas: './assets/...' (nunca '/assets/...'), requisito de GitHub Pages.
  *  - Las fotos/audios reales van en public/assets/img y public/assets/audio.
  *  - Mientras no existan, se usan los placeholders actuales (comentada al lado la ruta final).
- *  - memories admite entre 4 y 6 fotos: el vuelo reparte las apariciones solo.
+ *  - memories = galería completa; flightOrder elige qué fotos (y en qué orden) salen en el vuelo.
  *
  * Nota: las etiquetas Open Graph (og:title, og:image...) viven en index.html
  * porque WhatsApp las lee sin ejecutar JavaScript. Si cambiás textos aquí,
@@ -45,7 +45,7 @@ export const content = {
     to: RECIPIENT_NAME,
     toLabel: 'Para',
     fromLabel: 'Desde',
-    from: `En España · ${SENDERS}`,
+    from: `España · ${SENDERS}`,
     buttonLabel: 'Abrir regalo',
     loadingLabel: 'Preparando el viaje…',
     stamp: {
@@ -68,54 +68,95 @@ export const content = {
     flyingStatus: 'Cruzando el océano con un montón de recuerdos',
   },
 
-  // Fotos del vuelo y de la galería (6). rotation en grados (inclinación alterna).
-  // caption: corto (máx. ~18 caracteres) para que entre en la Polaroid del vuelo sin cortarse.
-  // date + backNote: el "dorso" de la foto en la galería de la Escena 3 (se ve al tocarla).
+  // Las 11 fotos de la galería de la Escena 3 (en este orden). rotation en grados.
+  // caption: corto (máx. ~18 caracteres) para que entre en la Polaroid sin cortarse.
+  // date + backNote: el "dorso" de la foto en la galería (se ve al tocarla).
   //   backNote: 1–2 líneas cortas (~90 caracteres) para que entren en el dorso sin cortarse.
+  // TODO: caption / date / backNote son provisionales (las fechas salen de info.txt).
   memories: [
     {
-      src: './assets/img/placeholder-1.svg', // final: './assets/img/foto-1.jpg'
-      caption: 'Aquel verano juntos',
+      src: './assets/img/foto-1.jpg',
+      caption: 'Foto 1',
       rotation: -2,
-      date: 'Verano 2024',
-      backNote: 'Ese día no paramos de reírnos. Todavía tengo arena en las zapatillas.',
+      date: '18/06/2026',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
     },
     {
-      src: './assets/img/placeholder-2.svg', // final: './assets/img/foto-2.jpg'
-      caption: 'Tu risa de siempre',
+      src: './assets/img/foto-2.jpg',
+      caption: 'Foto 2',
       rotation: 2,
-      date: 'Otoño 2023',
-      backNote: 'Con esa risa se te ilumina la cara entera. No la cambies nunca.',
+      date: '18/12/2022',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
     },
     {
-      src: './assets/img/placeholder-3.svg', // final: './assets/img/foto-3.jpg'
-      caption: 'Mates y charlas',
+      src: './assets/img/foto-3.jpg',
+      caption: 'Foto 3',
       rotation: -1.5,
-      date: 'Invierno 2023',
-      backNote: 'El mate se enfrió tres veces y la charla seguía. Así son las buenas tardes.',
+      date: '18/12/2022',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
     },
     {
-      src: './assets/img/placeholder-4.svg', // final: './assets/img/foto-4.jpg'
-      caption: 'La familia entera',
+      src: './assets/img/foto-4.jpg',
+      caption: 'Foto 4',
       rotation: 1.5,
-      date: 'Navidad 2023',
-      backNote: 'Costó un montón que saliéramos todos mirando. Valió la pena.',
+      date: '27/07/2022',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
     },
     {
-      src: './assets/img/placeholder-5.svg', // final: './assets/img/foto-5.jpg'
-      caption: 'Domingos en casa',
+      src: './assets/img/foto-5.jpg',
+      caption: 'Foto 5',
       rotation: -2,
-      date: 'Primavera 2024',
-      backNote: 'Olor a asado, sobremesa larga y nadie con ganas de irse.',
+      date: '08/02/2024',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
     },
     {
-      src: './assets/img/placeholder-6.svg', // final: './assets/img/foto-6.jpg'
-      caption: 'Hasta muy pronto',
+      src: './assets/img/foto-6.jpg',
+      caption: 'Foto 6',
       rotation: 2,
-      date: 'Diciembre 2024',
-      backNote: 'La despedida en el aeropuerto. Ya falta menos para el próximo abrazo.',
+      date: '12/07/2024',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
+    },
+    {
+      src: './assets/img/foto-7.jpg',
+      caption: 'Foto 7',
+      rotation: -1.5,
+      date: '16/06/2026',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
+    },
+    {
+      src: './assets/img/foto-8.jpg',
+      caption: 'Foto 8',
+      rotation: 1.5,
+      date: 'Fecha',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
+    },
+    {
+      src: './assets/img/foto-9.jpg',
+      caption: 'Foto 9',
+      rotation: -2,
+      date: 'Fecha',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
+    },
+    {
+      src: './assets/img/foto-10.jpg',
+      caption: 'Foto 10',
+      rotation: 2,
+      date: 'Fecha',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
+    },
+    {
+      src: './assets/img/foto-11.jpg',
+      caption: 'Foto 11',
+      rotation: -1.5,
+      date: 'Fecha',
+      backNote: 'Escribí acá el recuerdo de esta foto.',
     },
   ],
+
+  // Fotos que aparecen durante el vuelo (Escena 2), en orden de aparición.
+  // Son números de foto de `memories` (1 = foto-1.jpg). No altera el orden de la galería.
+  // Recomendado: 4–6 fotos para que cada una se vea ~2 s con D = 15.5 s.
+  flightOrder: [7, 11, 1, 5, 3, 4],
 
   // ── Escena 3: El aterrizaje y los 4 corazones ───────────────────────────
   celebration: {

@@ -21,8 +21,9 @@ gsap.registerPlugin(MotionPathPlugin);
 /**
  * @param {object} o
  * @param {SVGSVGElement} o.svg            mapa (contiene #plane, #flight-route, #route-reveal)
- * @param {HTMLElement[]} o.polaroids      figuras Polaroid del escenario
- * @param {number[]}      o.rotations      inclinación de cada Polaroid (content.memories)
+ * @param {HTMLElement[]} o.polaroids      Polaroids del vuelo, ya en orden de aparición
+ *                                        (content.flightOrder → p. ej. fotos 7, 11, 1, 5, 3, 4)
+ * @param {number[]}      o.rotations      inclinación de cada Polaroid del vuelo
  * @param {HTMLElement}   o.flightScene    sección #scene-flight
  * @param {HTMLElement}   o.heartsHead     encabezado de la Escena 3
  * @param {HTMLElement[]} o.heartCards     las 4 tarjetas-corazón

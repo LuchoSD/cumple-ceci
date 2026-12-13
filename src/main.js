@@ -20,7 +20,19 @@ import { initClock } from './modules/clock.js';
 import { initGalleryFlip } from './modules/gallery.js';
 import sfx from './modules/sfx.js';
 
-const { intro, flight: flightText, memories, celebration, hearts, letters, lettersIntro, lettersUi, distance, finale } = content;
+const { intro, flight: flightText, memories, flightOrder, celebration, hearts, letters, lettersIntro, lettersUi, distance, finale } = content;
+
+// Fotos del vuelo: subconjunto ordenado de memories (flightOrder = números de foto, 1-based).
+// Sin flightOrder válido, vuelan todas. La inclinación alterna de signo en el orden del vuelo.
+const flightMemories = (() => {
+  const picked = (Array.isArray(flightOrder) ? flightOrder : [])
+    .map((n) => memories[Number(n) - 1])
+    .filter(Boolean);
+  return (picked.length ? picked : memories).map((m, i) => {
+    const r = Math.abs(Number(m.rotation) || 0);
+    return { ...m, rotation: i % 2 ? r : -r };
+  });
+})();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── Utilidades ───────────────────────────────────────────────────────────────
@@ -98,7 +110,7 @@ function flightTemplate() {
   <div class="stage relative mx-auto mt-4">
     ${createMapSvg(flightText)}
     <div class="absolute inset-0 pointer-events-none">
-      ${memories.map((m, i) => polaroidTemplate(m, i, 'stage-polaroid')).join('')}
+      ${flightMemories.map((m, i) => polaroidTemplate(m, i, 'stage-polaroid')).join('')}
     </div>
   </div>
 
@@ -298,7 +310,9 @@ const finaleBtn = document.querySelector('#finale-btn');
 const postalRoot = document.querySelector('main.postal');
 
 // Precarga silenciosa desde el primer segundo
-const preload = preloadImages(memories.map((m) => m.src));
+// (primero las del vuelo, que son las que no pueden parpadear; luego el resto de la galería)
+const preload = preloadImages(flightMemories.map((m) => m.src));
+preload.then(() => preloadImages(memories.map((m) => m.src)));
 
 sfx.configure(content.sfx);
 registerHearts(hearts, grid, document.querySelector('#live'), celebration);
@@ -354,7 +368,7 @@ function getFlight() {
   flight = createFlight({
     svg: scenes.flight.querySelector('.map-svg'),
     polaroids: [...scenes.flight.querySelectorAll('.stage-polaroid')],
-    rotations: memories.map((m) => Number(m.rotation) || 0),
+    rotations: flightMemories.map((m) => m.rotation),
     flightScene: scenes.flight,
     heartsHead: scenes.hearts.querySelector('.hearts-head'),
     heartCards: [...grid.querySelectorAll('.heart-card')],
